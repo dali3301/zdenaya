@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* Logodaki renkler. Tailwind'de bg-gece, text-sis, text-gul gibi kullanılır. */
+@theme {
+  --color-gece: #251c2e;
+  --color-gece-acik: #332741;
+  --color-sis: #ede9f0;
+  --color-gul: #b84a6b;
+  --color-kandil: #f2b35a;
+  --color-deniz: #3e6b73;
+}
+
+@theme inline {
+  --font-sans: var(--font-figtree);
+  --font-display: var(--font-young-serif);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-gece);
+  color: var(--color-sis);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-kandil);
+  outline-offset: 3px;
+}
+
+/* Tam ekran fotoğraf açıkken arkadaki sayfa kaymasın. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
