@@ -22,8 +22,8 @@ export function Gallery({ photos }: { photos: PhotoView[] }) {
   return (
     <>
       {Array.from(months, ([month, items]) => (
-        <section key={month} className="mt-14">
-          <h2 className="mb-6 flex items-center gap-4 font-display text-2xl">
+        <section key={month} className="mt-16">
+          <h2 className="mb-6 flex items-center gap-4 font-display text-2xl text-sis/90">
             {month}
             <span aria-hidden className="h-px flex-1 bg-linear-to-r from-kandil/50 via-gul/40 to-transparent" />
           </h2>
@@ -34,7 +34,7 @@ export function Gallery({ photos }: { photos: PhotoView[] }) {
                   type="button"
                   onClick={() => setOpenId(photo.id)}
                   aria-label={`${photo.date ?? "Tarihsiz"} fotoğrafını büyüt`}
-                  className="cursor-zoom-in overflow-hidden rounded-xl bg-gece-acik ring-1 ring-sis/10 transition-shadow hover:ring-kandil/60"
+                  className="group cursor-zoom-in overflow-hidden rounded-xl bg-gece-acik ring-1 ring-sis/10 hover:ring-kandil/60"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -45,7 +45,7 @@ export function Gallery({ photos }: { photos: PhotoView[] }) {
                     loading={index < 3 ? "eager" : "lazy"}
                     decoding="async"
                     alt=""
-                    className="h-auto w-full"
+                    className="h-auto w-full transition-[scale] duration-300 ease-out group-hover:scale-[1.025]"
                   />
                 </button>
                 <PhotoCaption photo={photo} />

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, Young_Serif } from "next/font/google";
 import "./globals.css";
 
@@ -20,6 +20,9 @@ export const metadata: Metadata = {
   // Özel site: arama motorları listelemesin.
   robots: { index: false, follow: false },
 };
+
+// Telefonda tarayıcı çubuğu da gece moru olsun.
+export const viewport: Viewport = { themeColor: "#251c2e" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

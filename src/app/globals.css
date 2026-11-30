@@ -8,6 +8,8 @@
   --color-gul: #b84a6b;
   --color-kandil: #f2b35a;
   --color-deniz: #3e6b73;
+  /* Girişlerde hızlı başlayıp yumuşak duran eğri (Tailwind: ease-out) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @theme inline {
@@ -32,4 +34,67 @@ body {
 /* Tam ekran fotoğraf açıkken arkadaki sayfa kaymasın. */
 html:has(dialog[open]) {
   overflow: hidden;
+}
+
+/* Tarayıcının kendi çizdiği parçalar da paletten renk alsın. */
+::selection {
+  background: var(--color-gul);
+  color: #fff;
+}
+
+html {
+  caret-color: var(--color-kandil);
+  scrollbar-color: var(--color-gece-acik) var(--color-gece);
+}
+
+@layer base {
+  /* Her düğme basıldığını hissettirsin. base katmanı: bileşendeki sınıflar bunu ezebilir. */
+  button {
+    transition:
+      scale 160ms var(--ease-out),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  button:not(:disabled):active {
+    scale: 0.97;
+  }
+
+  input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: var(--color-gece-acik);
+    color: var(--color-sis);
+    padding: 0.25rem 0.75rem;
+    cursor: pointer;
+  }
+}
+
+/* Pencereler açılırken hafifçe belirir. Kapanış bilerek anlık. */
+dialog[open],
+dialog[open]::backdrop {
+  transition:
+    opacity 220ms var(--ease-out),
+    scale 220ms var(--ease-out);
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    scale: 0.97;
+  }
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Hareket azaltma ayarı: büyüme/küçülme kalkar, yumuşak belirme kalır. */
+@media (prefers-reduced-motion: reduce) {
+  dialog[open],
+  button,
+  button img {
+    scale: 1 !important;
+  }
 }

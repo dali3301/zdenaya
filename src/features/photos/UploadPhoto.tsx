@@ -2,10 +2,10 @@
 
 // "Fotoğraf ekle" düğmesi ve penceresi.
 import { useRouter } from "next/navigation";
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useModal } from "@/components/use-modal";
 import { PhotoDetailsFields, field, primaryButton, quietButton } from "./PhotoDetailsFields";
-import { hashFile, readMeta, shrink } from "./prepare-image";
+import { findPlace, hashFile, readMeta, shrink, type Place } from "./prepare-image";
 import { send } from "./request";
 
 export function UploadPhoto() {
@@ -20,7 +20,12 @@ export function UploadPhoto() {
   );
 }
 
-type Selected = { file: File; meta: Awaited<ReturnType<typeof readMeta>> };
+type Selected = { file: File; meta: Awaited<ReturnType<typeof readMeta>>; place: Place | null };
+
+function locationMessage({ meta, place }: Selected) {
+  if (!meta.latitude) return "Fotoğrafta konum bilgisi yok.";
+  return place ? "Konum fotoğraftan dolduruldu, değiştirebilirsin." : "Konum adı bulunamadı, elle yazabilirsin.";
+}
 
 function UploadDialog({ onClose }: { onClose: () => void }) {
   const dialog = useModal();
@@ -28,17 +33,32 @@ function UploadDialog({ onClose }: { onClose: () => void }) {
   const [selected, setSelected] = useState<Selected | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [searching, setSearching] = useState(false);
+  // Kullanıcı arama bitmeden başka dosya seçerse eski sonuç yok sayılır.
+  const latestChoice = useRef(0);
 
   const close = () => dialog.current?.close();
 
   async function choose(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    const choice = ++latestChoice.current;
     setError("");
     setSelected(null);
+    setSearching(false);
     if (!file) return;
     try {
-      setSelected({ file, meta: await readMeta(file) });
+      const meta = await readMeta(file);
+      let place: Place | null = null;
+      if (meta.latitude) {
+        setSearching(true);
+        place = await findPlace(meta.latitude, meta.longitude);
+      }
+      if (choice !== latestChoice.current) return;
+      setSearching(false);
+      setSelected({ file, meta, place });
     } catch {
+      if (choice !== latestChoice.current) return;
+      setSearching(false);
       setError("Dosya okunamadı. Tekrar seç.");
     }
   }
@@ -91,13 +111,24 @@ function UploadDialog({ onClose }: { onClose: () => void }) {
           Fotoğraf
           <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={choose} className={field} />
         </label>
+        <p role="status" className="text-sm text-sis/75 empty:hidden">
+          {searching ? "Konum aranıyor…" : selected ? locationMessage(selected) : ""}
+        </p>
         {selected ? (
           <>
-            <p className="text-sm text-sis/75">
-              {selected.meta.latitude ? "Konum koordinatı bulundu." : "Fotoğrafta konum koordinatı yok."}
-            </p>
             {/* key: yeni dosya seçilince alanlar yeni tarihle gelir. */}
-            <PhotoDetailsFields key={selected.file.name} values={{ day: selected.meta.day }} />
+            <PhotoDetailsFields
+              key={selected.file.name}
+              values={{ day: selected.meta.day, ...selected.place }}
+            />
+            {selected.place ? (
+              <p className="text-xs text-sis/55">
+                Konum adı:{" "}
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">
+                  © OpenStreetMap katkıcıları
+                </a>
+              </p>
+            ) : null}
           </>
         ) : null}
         <p role="alert" className="text-kandil empty:hidden">

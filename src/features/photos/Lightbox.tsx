@@ -2,13 +2,14 @@
 
 // Tam ekran inceleme. <dialog> öğesi odağı içeride tutar ve Esc ile kapanır.
 import { useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent, type TouchEvent } from "react";
+import { Icon } from "@/components/icons";
 import { useModal } from "@/components/use-modal";
 import { PhotoPanel, type PanelMode } from "./PhotoPanel";
 import { photoSrc, type PhotoView } from "./types";
 
 const SWIPE_PX = 50;
 const button =
-  "flex size-11 cursor-pointer items-center justify-center rounded-full border border-sis/15 bg-gece/80 text-2xl hover:border-kandil/60 hover:text-kandil disabled:invisible";
+  "flex size-11 cursor-pointer items-center justify-center rounded-full border border-sis/15 bg-gece/80 hover:border-kandil/60 hover:text-kandil disabled:invisible";
 
 type Props = {
   photos: PhotoView[];
@@ -79,7 +80,7 @@ export function Lightbox({ photos, index, onChange, onClose }: Props) {
             {index + 1} / {photos.length}
           </span>
           <button type="button" className={button} onClick={close} aria-label="Kapat">
-            ×
+            <Icon name="close" />
           </button>
         </div>
 
@@ -88,6 +89,14 @@ export function Lightbox({ photos, index, onChange, onClose }: Props) {
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
+          {/* Büyük görsel inene kadar galeride zaten inmiş küçük hali görünür: boş ekran olmaz. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={`kucuk-${photo.id}`}
+            src={photoSrc(photo.id, "kucuk")}
+            alt=""
+            className="absolute inset-0 size-full object-contain"
+          />
           {/* Sıradan <img>: next/image sunucusu oturum cookie'si göndermediği için kullanılamaz. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -105,7 +114,7 @@ export function Lightbox({ photos, index, onChange, onClose }: Props) {
                 disabled={index === 0}
                 aria-label="Önceki fotoğraf"
               >
-                ‹
+                <Icon name="prev" />
               </button>
               <button
                 type="button"
@@ -114,7 +123,7 @@ export function Lightbox({ photos, index, onChange, onClose }: Props) {
                 disabled={index === photos.length - 1}
                 aria-label="Sonraki fotoğraf"
               >
-                ›
+                <Icon name="next" />
               </button>
             </>
           ) : null}

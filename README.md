@@ -16,7 +16,7 @@
 4. `fotolar` klasöründeki fotoğrafları sıkıştırıp aktarma (tamam: `npm run import:photos -- 2`)
 5. Galeri ve lightbox (tamam)
 6. Siteden fotoğraf ve not ekleme, düzenleme, silme (tamam)
-7. GitHub ve Vercel'de yayın (zdenaya.vercel.app)
+7. GitHub ve Vercel'de yayın (tamam: https://zdenaya.vercel.app)
 8. Harita ve ortak not defteri
 
 ## Kurallar

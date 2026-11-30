@@ -33,6 +33,23 @@ export async function readMeta(file: File) {
   };
 }
 
+export type Place = { country: string; city: string };
+
+// Koordinattan ülke ve şehir. Bulunamazsa form boş kalır, yükleme engellenmez.
+export async function findPlace(latitude: string, longitude: string): Promise<Place | null> {
+  try {
+    const response = await fetch("/api/geocode", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ latitude: Number(latitude), longitude: Number(longitude) }),
+      signal: AbortSignal.timeout(8000),
+    });
+    return response.ok ? ((await response.json()).place ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
 // Dosya içeriğinin özeti: aktarım komutuyla aynı yöntem, böylece aynı fotoğraf iki kez eklenmez.
 export async function hashFile(file: File) {
   const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
