@@ -19,7 +19,11 @@
 7. GitHub ve Vercel'de yayın (tamam: https://zdenaya.vercel.app)
 8. Piksel sahneler: giriş ekranı, üst menü ve Sarı ile Badem (tamam)
 9. Zeynep'e özel çiçek buketi sekmesi (tamam)
-10. Harita ve ortak not defteri
+10. Harita (`/harita`: Türkiye ve Dünya) ve ortak not defteri
+
+## Harita verisi
+
+Harita sınırları `src/features/map/data/` içinde hazır durur; sitede dış harita servisi yoktur. Yeniden üretmek için geoBoundaries TUR ADM1 sadeleştirilmiş GeoJSON dosyasını `design/kaynak/tur-adm1.geojson` olarak koyup `npm run build:map` çalıştırın. Lisans bilgisi `src/features/map/data/LICENSE.md` dosyasında.
 
 ## Kurallar
 

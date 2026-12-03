@@ -4,6 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useModal } from "@/components/use-modal";
+import { matchCountry } from "@/features/map/places";
 import { PhotoDetailsFields, field, primaryButton, quietButton } from "./PhotoDetailsFields";
 import { findPlace, hashFile, readMeta, shrink, type Place } from "./prepare-image";
 import { send } from "./request";
@@ -22,12 +23,26 @@ export function UploadPhoto() {
 
 type Selected = { file: File; meta: Awaited<ReturnType<typeof readMeta>>; place: Place | null };
 
-function locationMessage({ meta, place }: Selected) {
+/** Haritadan "buraya fotoğraf ekle" denince seçili gelen yer. */
+export type Preset = { country: string; city: string | null };
+
+// Haritadan seçilen yer önceliklidir. Yalnızca ülke seçiliyse aynı ülkedeki GPS şehri korunur.
+function initialPlace(place: Place | null, preset?: Preset) {
+  if (!preset) return place;
+  const sameCountry = place && matchCountry(place.country) === matchCountry(preset.country);
+  return { country: preset.country, city: preset.city ?? (sameCountry ? place.city : "") };
+}
+
+function locationMessage({ meta, place }: Selected, preset?: Preset) {
+  if (preset) {
+    const gps = place ? ` Fotoğrafın GPS konumu: ${[place.city, place.country].filter(Boolean).join(", ")}.` : "";
+    return `Haritada seçtiğin yer dolduruldu.${gps}`;
+  }
   if (!meta.latitude) return "Fotoğrafta konum bilgisi yok.";
   return place ? "Konum fotoğraftan dolduruldu, değiştirebilirsin." : "Konum adı bulunamadı, elle yazabilirsin.";
 }
 
-function UploadDialog({ onClose }: { onClose: () => void }) {
+export function UploadDialog({ onClose, preset }: { onClose: () => void; preset?: Preset }) {
   const dialog = useModal();
   const router = useRouter();
   const [selected, setSelected] = useState<Selected | null>(null);
@@ -112,14 +127,14 @@ function UploadDialog({ onClose }: { onClose: () => void }) {
           <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={choose} className={field} />
         </label>
         <p role="status" className="text-sm text-sis/75 empty:hidden">
-          {searching ? "Konum aranıyor…" : selected ? locationMessage(selected) : ""}
+          {searching ? "Konum aranıyor…" : selected ? locationMessage(selected, preset) : ""}
         </p>
         {selected ? (
           <>
             {/* key: yeni dosya seçilince alanlar yeni tarihle gelir. */}
             <PhotoDetailsFields
               key={selected.file.name}
-              values={{ day: selected.meta.day, ...selected.place }}
+              values={{ day: selected.meta.day, ...initialPlace(selected.place, preset) }}
             />
             {selected.place ? (
               <p className="text-xs text-sis/55">

@@ -1,0 +1,266 @@
+/* Harita sayfası. Geçişler kısa ve sadedir; kullanıcının isteğiyle "hareketi azalt" ayarında da oynar. */
+
+.map-page {
+  transition: padding 300ms var(--ease-out);
+}
+
+/* Geniş ekranda panel sağda açılınca harita sola çekilir, altında kalmaz. */
+@media (min-width: 64rem) {
+  .map-page[data-panel] {
+    padding-right: 26rem;
+  }
+}
+
+/* İki seçenekli anahtar: vurgu seçili tarafa kayar. */
+.map-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border: 1px solid rgb(237 233 240 / 0.15);
+  border-radius: 999px;
+  background: var(--color-gece-acik);
+}
+
+.map-switch::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--color-kandil);
+  transition: transform 250ms var(--ease-out);
+}
+
+.map-switch[data-mode="world"]::before {
+  transform: translateX(100%);
+}
+
+.map-switch button {
+  position: relative;
+  min-height: 44px;
+  min-width: 6.5rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.map-switch button[aria-pressed="true"] {
+  color: var(--color-gece);
+  font-weight: 600;
+}
+
+.map-frame {
+  overflow: hidden;
+  border: 1px solid rgb(237 233 240 / 0.1);
+  border-radius: 16px;
+  background: #211928;
+  animation: map-in 260ms var(--ease-out);
+}
+
+@keyframes map-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+.map-svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  /* dvh bilmeyen tarayıcı vh satırını kullanır. */
+  max-height: 70vh;
+  max-height: 70dvh;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 40rem) {
+  .map-svg {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.map-svg[data-zoomed="true"] {
+  cursor: grab;
+}
+
+.map-svg[data-zoomed="true"]:active {
+  cursor: grabbing;
+}
+
+.map-layer {
+  transform-origin: 0 0;
+}
+
+.map-region,
+.map-swatch {
+  --fill: #3d3149;
+}
+
+[data-tier="1"] {
+  --fill: #a9718f;
+}
+
+[data-tier="2"] {
+  --fill: #da8791;
+}
+
+[data-tier="3"] {
+  --fill: #f2b35a;
+}
+
+.map-region {
+  fill: var(--fill);
+  stroke: #7a6a8d;
+  stroke-width: 0.7px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition:
+    fill 400ms ease,
+    filter 150ms ease;
+}
+
+.map-region:not([data-tier="0"]) {
+  stroke: #2b2034;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .map-region:hover {
+    filter: brightness(1.3);
+  }
+}
+
+.map-selected {
+  fill: none;
+  stroke: #fff3d6;
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  animation: map-fade 200ms ease;
+}
+
+@keyframes map-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.map-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgb(237 233 240 / 0.25);
+  border-radius: 3px;
+  background: var(--fill);
+}
+
+.map-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(237 233 240 / 0.18);
+  border-radius: 10px;
+  background: rgb(37 28 46 / 0.88);
+  cursor: pointer;
+  /* Art arda dokunuşta iPhone sayfayı büyütmesin. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.map-control:hover {
+  border-color: rgb(242 179 90 / 0.6);
+  color: var(--color-kandil);
+}
+
+/* Yer paneli: telefonda alttan çekmece. */
+.place-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 30;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: 85vh;
+  max-height: 85dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid rgb(237 233 240 / 0.15);
+  border-radius: 20px 20px 0 0;
+  background: var(--color-gece-acik);
+  color: var(--color-sis);
+  overscroll-behavior: contain;
+}
+
+.place-sheet[open] {
+  display: flex;
+  animation: sheet-up 350ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.place-sheet::backdrop {
+  background: rgb(0 0 0 / 0.55);
+  animation: map-fade 250ms ease;
+}
+
+.place-sheet-head {
+  flex: none;
+  touch-action: none;
+}
+
+.place-sheet-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px max(16px, env(safe-area-inset-bottom));
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-side {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+/* Geniş ekranda üst menünün altında, sağda duran panel. */
+@media (min-width: 64rem) {
+  .place-sheet {
+    inset: 5rem 0 0 auto;
+    width: 26rem;
+    height: calc(100vh - 5rem);
+    height: calc(100dvh - 5rem);
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid rgb(237 233 240 / 0.15);
+    border-radius: 0;
+  }
+
+  .place-sheet[open] {
+    animation-name: sheet-side;
+    animation-duration: 300ms;
+  }
+
+  .place-sheet-head {
+    touch-action: auto;
+  }
+
+  .place-sheet-body {
+    flex: 1;
+    /* Köşedeki kuşlar son satırı kapatmasın. */
+    padding-bottom: 8rem;
+  }
+}

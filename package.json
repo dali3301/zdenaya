@@ -10,7 +10,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "test:blob": "node scripts/test-blob.mts",
-    "import:photos": "node scripts/import-photos.mts"
+    "import:photos": "node scripts/import-photos.mts",
+    "build:map": "node scripts/build-map-data.mts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
@@ -30,10 +31,15 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "d3-geo": "^3.1.2",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "topojson-client": "^3.1.0",
+    "topojson-server": "^3.0.1",
+    "topojson-simplify": "^3.0.3",
+    "typescript": "^5",
+    "world-atlas": "^2.0.2"
   }
 }

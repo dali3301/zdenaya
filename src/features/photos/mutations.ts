@@ -1,7 +1,7 @@
 // Fotoğraf düzenleme ve silme. Çağıran API route oturumu önceden kontrol eder.
 import "server-only";
 import { del } from "@vercel/blob";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { photos } from "@/db/schema";
 import { resolveTakenAt, type Details } from "./details";
@@ -25,6 +25,16 @@ export async function updatePhoto(id: string, details: Details, userId: number) 
     })
     .where(eq(photos.id, id));
   return true;
+}
+
+/** Haritadan toplu bağlama. Şehir verilmediyse eldeki şehir yazısı silinmez. */
+export async function setPhotoPlace(ids: string[], country: string, city: string | null) {
+  const updated = await db
+    .update(photos)
+    .set({ country, ...(city ? { city } : {}) })
+    .where(inArray(photos.id, ids))
+    .returning({ id: photos.id });
+  return updated.length;
 }
 
 export async function deletePhoto(id: string) {

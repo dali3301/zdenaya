@@ -1,5 +1,6 @@
 // Ekleme ve düzenleme formlarının ortak alanları.
 import { LIMITS } from "./details";
+import { LocationFields } from "./LocationFields";
 
 export const field = "w-full rounded-lg border border-sis/20 bg-gece px-3 py-2 text-base";
 export const primaryButton =
@@ -16,16 +17,7 @@ export function PhotoDetailsFields({ values = {} }: { values?: Values }) {
         Tarih
         <input type="date" name="day" defaultValue={values.day} className={field} />
       </label>
-      <div className="grid grid-cols-2 gap-3">
-        <label className="flex flex-col gap-1 text-sm text-sis/75">
-          Ülke
-          <input name="country" defaultValue={values.country ?? ""} maxLength={LIMITS.place} className={field} />
-        </label>
-        <label className="flex flex-col gap-1 text-sm text-sis/75">
-          Şehir
-          <input name="city" defaultValue={values.city ?? ""} maxLength={LIMITS.place} className={field} />
-        </label>
-      </div>
+      <LocationFields country={values.country} city={values.city} className={`${field} min-h-11`} />
       <label className="flex flex-col gap-1 text-sm text-sis/75">
         Not
         <textarea name="note" rows={3} defaultValue={values.note ?? ""} maxLength={LIMITS.note} className={field} />
