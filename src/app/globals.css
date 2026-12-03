@@ -90,6 +90,112 @@ dialog[open]::backdrop {
   }
 }
 
+/* Piksel animasyonu: ayaklar yalnızca dikeyde, tam piksel adımlarıyla (görselde 1-2 piksel kare = 5-10 birim) kalkıp iner.
+   Bilerek "hareketi azalt" ayarına bağlı değil; durdurmak isteyen sahnedeki düğmeyi kullanır. */
+.pixel-foot {
+  animation: pixel-foot infinite step-end;
+}
+
+.pixel-toe {
+  animation: pixel-toe infinite step-end;
+}
+
+[data-paused] :is(.pixel-foot, .pixel-toe) {
+  animation-play-state: paused;
+}
+
+@keyframes pixel-foot {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  8%,
+  40% {
+    transform: translateY(-5px);
+  }
+  16% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Ayak ucu, ayak en yukarıdayken bir piksel daha kalkar. */
+@keyframes pixel-toe {
+  0%,
+  36%,
+  100% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Üst menüdeki flaş: toplam 5 saniyeden kısa sürer, saniyede birden fazla parlamaz.
+   Üzerine gelince animasyon adı değiştiği için baştan oynar. */
+.pixel-flash {
+  opacity: 0;
+  animation: pixel-flash 2s 0.6s 2 step-end;
+}
+
+.shot-link:is(:hover, :focus-visible, :active) .pixel-flash {
+  animation: pixel-flash-again 2s 1 step-end;
+}
+
+@keyframes pixel-flash {
+  0% {
+    opacity: 1;
+  }
+  6% {
+    opacity: 0.55;
+  }
+  12%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pixel-flash-again {
+  0% {
+    opacity: 1;
+  }
+  6% {
+    opacity: 0.55;
+  }
+  12%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Piksel görseller büyütülünce bulanıklaşmasın. */
+.pixelated {
+  image-rendering: pixelated;
+}
+
+/* Çayın buharı: yukarı süzülüp kaybolur. */
+.pixel-steam {
+  animation: pixel-steam 2.4s infinite steps(8);
+}
+
+[data-paused] .pixel-steam {
+  animation-play-state: paused;
+}
+
+@keyframes pixel-steam {
+  0% {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+
 /* Hareket azaltma ayarı: büyüme/küçülme kalkar, yumuşak belirme kalır. */
 @media (prefers-reduced-motion: reduce) {
   dialog[open],

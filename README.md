@@ -17,7 +17,9 @@
 5. Galeri ve lightbox (tamam)
 6. Siteden fotoğraf ve not ekleme, düzenleme, silme (tamam)
 7. GitHub ve Vercel'de yayın (tamam: https://zdenaya.vercel.app)
-8. Harita ve ortak not defteri
+8. Piksel sahneler: giriş ekranı, üst menü ve Sarı ile Badem (tamam)
+9. Zeynep'e özel çiçek buketi sekmesi
+10. Harita ve ortak not defteri
 
 ## Kurallar
 
