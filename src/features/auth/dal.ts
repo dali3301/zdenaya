@@ -2,7 +2,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { SESSION_COOKIE, readSessionToken } from "./session";
 import { getUserById } from "./users";
 
@@ -16,5 +16,14 @@ export const getCurrentUser = cache(async () => {
 export async function requireUser() {
   const user = await getCurrentUser();
   if (!user) redirect("/giris");
+  return user;
+}
+
+/** Çiçek buketi yalnızca Zeynep'indir (USER1_*). Menü ve sayfa aynı kuralı kullanır. */
+export const canSeeBouquet = (user: { id: string }) => user.id === "1";
+
+export async function requireBouquetOwner() {
+  const user = await requireUser();
+  if (!canSeeBouquet(user)) notFound();
   return user;
 }

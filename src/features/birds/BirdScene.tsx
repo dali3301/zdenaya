@@ -159,8 +159,8 @@ export function BirdScene({ onClose }: { onClose: () => void }) {
         {/* Çayın buharı */}
         <g fill="none" stroke="#ede9f0" strokeWidth="1.5" shapeRendering="crispEdges">
           <path className="pixel-steam" d="M215 87q-4-4 0-8t0-8" />
-          <path className="pixel-steam [animation-delay:-0.8s]" d="M221 86q4-5 0-9t0-9" />
-          <path className="pixel-steam [animation-delay:-1.6s]" d="M227 87q-3-4 0-7t0-7" />
+          <path className="pixel-steam" style={{ animationDelay: "-0.8s" }} d="M221 86q4-5 0-9t0-9" />
+          <path className="pixel-steam" style={{ animationDelay: "-1.6s" }} d="M227 87q-3-4 0-7t0-7" />
         </g>
 
         {/* Havuç; ilk ısırıktan sonra ucu eksilir. Aynalanır: ısırık Badem'in tarafında kalsın. */}
