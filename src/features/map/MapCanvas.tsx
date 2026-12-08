@@ -93,7 +93,10 @@ export function MapCanvas({ map, counts, selected, focus, maxZoom, label, onPick
 
   useEffect(() => {
     const element = svg.current!;
-    const observer = new ResizeObserver(() => apply(view.current));
+    // Harita kaldırılırken gelen son bildirimde svg artık yoktur.
+    const observer = new ResizeObserver(() => {
+      if (svg.current) apply(view.current);
+    });
     observer.observe(element);
     // Sade tekerlek sayfayı kaydırır; Ctrl/⌘ ile (ya da dokunmatik yüzeyde kıstırarak) harita yakınlaşır.
     const wheel = (event: WheelEvent) => {

@@ -1,0 +1,184 @@
+/* Özel günler şeridi: basamaklı piksel köşeler. Kenar ve zemin sözde öğelerde çizilir ki
+   odak çerçevesi kırpılmasın. */
+.days-strip {
+  --edge: rgb(237 233 240 / 0.16);
+  --fill: #2e2339;
+  --step: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 18px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Genel "basılınca küçül" kuralı pikselleri bozmasın. */
+.days-strip.days-strip:active {
+  scale: 1;
+}
+
+.days-strip::before,
+.days-strip::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--step);
+  transition: background-color 160ms ease;
+}
+
+.days-strip::before {
+  inset: 0;
+  background: var(--edge);
+}
+
+.days-strip::after {
+  inset: 2px;
+  background: var(--fill);
+}
+
+.days-strip:hover {
+  --edge: rgb(242 179 90 / 0.55);
+}
+
+.days-strip:active {
+  --fill: #382b45;
+}
+
+.days-strip[data-today] {
+  --edge: var(--color-kandil);
+  --fill: #4a2f36;
+}
+
+.days-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.days-next {
+  grid-column: 1;
+  color: rgb(237 233 240 / 0.8);
+}
+
+.days-strip[data-today] .days-next {
+  color: #ffdca8;
+  font-weight: 600;
+}
+
+.days-chevron {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 8px;
+  height: 14px;
+  color: var(--color-kandil);
+}
+
+@media (min-width: 48rem) {
+  .days-strip {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .days-next {
+    grid-column: 2;
+    padding-left: 16px;
+    border-left: 2px solid rgb(237 233 240 / 0.14);
+  }
+
+  .days-chevron {
+    grid-column: 3;
+    grid-row: auto;
+  }
+}
+
+/* Parıltılar: 3 piksel karelik artı; yalnızca belirir, kaybolur ve tam kare yukarı kayar. */
+.days-spark {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  color: #fff3d6;
+  background: currentColor;
+  box-shadow:
+    3px 0,
+    -3px 0,
+    0 3px,
+    0 -3px;
+  opacity: 0;
+  pointer-events: none;
+  animation: days-spark 2.4s step-end infinite;
+}
+
+.days-spark:nth-child(1) {
+  top: -3px;
+  left: 18%;
+}
+
+.days-spark:nth-child(2) {
+  top: -3px;
+  right: 14%;
+  animation-delay: 0.6s;
+}
+
+.days-spark:nth-child(3) {
+  bottom: 0;
+  left: 46%;
+  animation-delay: 1.2s;
+}
+
+.days-spark:nth-child(4) {
+  bottom: 9px;
+  right: 6px;
+  animation-delay: 1.8s;
+}
+
+@keyframes days-spark {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+  40% {
+    opacity: 0.5;
+    transform: translateY(-6px);
+  }
+  55%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+.days-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid rgb(237 233 240 / 0.14);
+}
+
+.days-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  color: rgb(237 233 240 / 0.7);
+  cursor: pointer;
+}
+
+.days-icon:hover {
+  background: var(--color-gece);
+  color: var(--color-kandil);
+}
